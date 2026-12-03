@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вход')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container auth-page">
+    <div class="form-narrow">
+        <h1>Вход</h1>
+        <p class="lead">Войдите, чтобы оставлять отзывы и добавлять рецепты</p>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div class="alert alert-error" th:if="${param.error}">Неверный логин или пароль</div>
+        <div class="alert alert-success" th:if="${param.logout}">Вы вышли из системы</div>
+
+        <!-- Форму обрабатывает Spring Security (POST /login) -->
+        <form class="form-card" th:action="@{/login}" method="post">
+            <div class="field">
+                <label for="username">Логин</label>
+                <input type="text" id="username" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="password">Пароль</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Войти</button>
+
+            <div class="demo-accounts">
+                Тестовые учётные записи:<br>
+                <code>admin / admin123</code> — администратор<br>
+                <code>author / author123</code> — автор рецептов<br>
+                <code>user / user123</code> — пользователь
+            </div>
+        </form>
+
+        <p class="auth-footer">Нет аккаунта? <a th:href="@{/register}">Зарегистрируйтесь</a></p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

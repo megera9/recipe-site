@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Профиль')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <h1>Мой профиль</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="profile-grid">
+        <div class="panel profile-card">
+            <div class="user-avatar" th:text="${#strings.toUpperCase(#strings.substring(profile.username, 0, 1))}">U</div>
+            <h2 th:text="${profile.displayName != null} ? ${profile.displayName} : ${profile.username}">Анна</h2>
+            <p class="muted" th:text="'@' + ${profile.username}">@user</p>
+            <span class="role-badge" th:text="${profile.role.displayName}">Пользователь</span>
+            <p class="muted" th:text="${profile.email}">user@mail.ru</p>
+            <p><a th:href="@{/favorites}" class="btn btn-light">Моё избранное</a></p>
+        </div>
+
+        <form class="form-card" th:action="@{/profile}" th:object="${profile}" method="post" novalidate>
+            <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+            </div>
+            <div class="field">
+                <label for="displayName">Имя на сайте</label>
+                <input type="text" th:field="*{displayName}" th:errorclass="invalid" maxlength="100">
+                <p class="field-error" th:if="${#fields.hasErrors('displayName')}" th:errors="*{displayName}"></p>
+            </div>
+            <div class="field">
+                <label for="city">Город</label>
+                <input type="text" th:field="*{city}" th:errorclass="invalid" maxlength="100">
+                <p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></p>
+            </div>
+            <div class="field">
+                <label for="about">О себе</label>
+                <textarea th:field="*{about}" th:errorclass="invalid" rows="4" maxlength="1000"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('about')}" th:errors="*{about}"></p>
+            </div>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

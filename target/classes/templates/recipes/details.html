@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${recipe.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <p><a th:href="@{/recipes}">← Все рецепты</a></p>
+
+    <section class="recipe-hero">
+        <div class="card-image" th:style="'--hue:' + ${(recipe.id * 47) % 360}">
+            <img th:if="${recipe.imageUrl != null}" th:src="${recipe.imageUrl}" th:alt="${recipe.title}">
+            <span th:if="${recipe.imageUrl == null}" class="placeholder-letter"
+                  th:text="${#strings.substring(recipe.title, 0, 1)}">Б</span>
+        </div>
+
+        <div>
+            <span class="muted" th:text="'Рецепт №' + ${recipe.id}">Рецепт №1</span>
+            <h1 th:text="${recipe.title}">Борщ</h1>
+            <p th:text="${recipe.description}">Описание</p>
+
+            <div class="chips" th:if="${!recipe.tags.isEmpty()}">
+                <span class="chip chip-static" th:each="t : ${recipe.tags}" th:text="'#' + ${t.name}">#Быстро</span>
+            </div>
+
+            <div class="recipe-meta">
+                <div class="meta-box"><small>Время</small><strong th:text="${recipe.cookingTimeMinutes} + ' мин'">60 мин</strong></div>
+                <div class="meta-box"><small>Порций</small><strong th:text="${recipe.servings}">4</strong></div>
+                <div class="meta-box"><small>Сложность</small><strong th:text="${recipe.difficulty.displayName}">Средне</strong></div>
+                <div class="meta-box"><small>Категория</small>
+                    <strong><a th:href="@{/recipes(categoryId=${recipe.categoryId})}" th:text="${recipe.categoryName}">Супы</a></strong></div>
+                <div class="meta-box"><small>Кухня</small><strong th:text="${recipe.cuisineName}">Русская</strong></div>
+                <div class="meta-box"><small>Оценка</small>
+                    <strong class="rating" th:if="${recipe.averageRating != null}"
+                            th:text="'★ ' + ${#numbers.formatDecimal(recipe.averageRating, 1, 1)} + ' (' + ${recipe.reviewCount} + ')'">★ 4.5</strong>
+                    <strong th:if="${recipe.averageRating == null}" class="muted">нет оценок</strong>
+                </div>
+            </div>
+            <p class="muted">Автор: <strong th:text="${recipe.authorName}">author</strong>,
+                добавлен <span th:text="${#temporals.format(recipe.createdAt, 'dd.MM.yyyy')}">01.01.2026</span></p>
+
+            <div class="recipe-actions">
+                <th:block sec:authorize="isAuthenticated()">
+                    <form th:action="@{/recipes/{id}/favorite(id=${recipe.id})}" method="post">
+                        <input type="hidden" name="action" th:value="${isFavorite} ? 'remove' : 'add'">
+                        <button type="submit" class="btn btn-light"
+                                th:text="${isFavorite} ? '♥ В избранном (убрать)' : '♡ В избранное'">♡ В избранное</button>
+                    </form>
+                </th:block>
+                <th:block th:if="${canEdit}">
+                    <a th:href="@{/recipes/{id}/edit(id=${recipe.id})}" class="btn btn-ghost">Редактировать</a>
+                    <form th:action="@{/recipes/{id}/delete(id=${recipe.id})}" method="post"
+                          onsubmit="return confirm('Удалить рецепт безвозвратно?');">
+                        <button type="submit" class="btn btn-danger">Удалить</button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
+    </section>
+
+    <section class="recipe-content">
+        <div class="panel">
+            <h2>Ингредиенты</h2>
+            <ul class="ingredients-list">
+                <li th:each="i : ${recipe.ingredients}">
+                    <span th:text="${i.ingredientName}">Картофель</span>
+                    <span class="amount" th:text="${i.amountText} + ' ' + ${i.unitShortName}">300 г</span>
+                </li>
+            </ul>
+        </div>
+        <div class="panel">
+            <h2>Приготовление</h2>
+            <ol class="steps-list">
+                <li th:each="s : ${recipe.steps}" th:text="${s.instruction}">Шаг</li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- Отзывы -->
+    <section class="reviews panel" id="reviews">
+        <h2>Отзывы <span class="muted" th:text="'(' + ${reviews.size()} + ')'">(0)</span></h2>
+
+        <div sec:authorize="isAuthenticated()">
+            <form th:action="@{/recipes/{id}/reviews(id=${recipe.id})}" th:object="${review}" method="post"
+                  class="form-medium" novalidate>
+                <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+                    <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="rating">Оценка</label>
+                        <select th:field="*{rating}" th:errorclass="invalid">
+                            <option value="">— выберите —</option>
+                            <option value="5">★★★★★ — отлично</option>
+                            <option value="4">★★★★ — хорошо</option>
+                            <option value="3">★★★ — нормально</option>
+                            <option value="2">★★ — так себе</option>
+                            <option value="1">★ — плохо</option>
+                        </select>
+                        <p class="field-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}"></p>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="comment">Ваш отзыв</label>
+                    <textarea th:field="*{comment}" th:errorclass="invalid" rows="3"
+                              placeholder="Получилось? Что изменили бы?"></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}"></p>
+                </div>
+                <button type="submit" class="btn btn-primary">Оставить отзыв</button>
+            </form>
+        </div>
+        <p sec:authorize="isAnonymous()" class="muted">
+            <a th:href="@{/login}">Войдите</a>, чтобы оставить отзыв.
+        </p>
+
+        <div class="review" th:each="rv : ${reviews}">
+            <div class="review-head">
+                <div>
+                    <strong th:text="${rv.authorName}">user</strong>
+                    <span class="muted" th:text="${#temporals.format(rv.createdAt, 'dd.MM.yyyy HH:mm')}">01.01.2026</span>
+                </div>
+                <div>
+                    <span class="stars" th:text="${#strings.repeat('★', rv.rating)} + ${#strings.repeat('☆', 5 - rv.rating)}">★★★★★</span>
+                    <form th:if="${isAdmin or rv.authorName == currentUser}" class="inline-form"
+                          th:action="@{/recipes/{id}/reviews/{rid}/delete(id=${recipe.id}, rid=${rv.id})}" method="post"
+                          onsubmit="return confirm('Удалить отзыв?');">
+                        <button type="submit" class="link-btn">удалить</button>
+                    </form>
+                </div>
+            </div>
+            <p th:text="${rv.comment}">Текст отзыва</p>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

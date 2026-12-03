@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Главная')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main>
+    <section class="hero">
+        <div class="container hero-inner">
+            <div>
+                <h1>Готовьте дома <span>с удовольствием</span></h1>
+                <p>Проверенные рецепты с точным составом, пошаговым приготовлением и отзывами тех,
+                    кто уже приготовил.</p>
+
+                <form class="hero-search" th:action="@{/recipes}" method="get">
+                    <input type="text" name="search" placeholder="Что приготовить? Например, борщ">
+                    <button type="submit" class="btn btn-primary">Найти</button>
+                </form>
+
+                <div class="hero-actions">
+                    <a th:href="@{/recipes}" class="btn btn-ghost">Все рецепты</a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-light">Присоединиться</a>
+                    <a sec:authorize="hasAnyRole('AUTHOR', 'ADMIN')" th:href="@{/recipes/new}"
+                       class="btn btn-light">Добавить свой рецепт</a>
+                </div>
+            </div>
+            <div class="hero-plate">
+                <div class="dish">Рецепт дня
+                    <small th:if="${!latest.isEmpty()}" th:text="${latest[0].title}">Борщ</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Категории -->
+        <section class="section">
+            <div class="section-head">
+                <h2>Категории</h2>
+                <a th:href="@{/categories}">Все категории →</a>
+            </div>
+            <div class="chips">
+                <a class="chip" th:each="c : ${categories}"
+                   th:href="@{/recipes(categoryId=${c.id})}">
+                    <span th:text="${c.name}">Супы</span>
+                    <span class="count" th:text="${c.recipeCount}">3</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <h2>Новые рецепты</h2>
+                <a th:href="@{/recipes}">Смотреть все →</a>
+            </div>
+            <div class="recipe-grid" th:if="${!latest.isEmpty()}">
+                <th:block th:each="r : ${latest}">
+                    <article th:replace="~{fragments/layout :: recipe-card(${r})}"></article>
+                </th:block>
+            </div>
+            <div class="empty" th:if="${latest.isEmpty()}">Рецептов пока нет.</div>
+        </section>
+
+        <section class="section">
+            <h2>Как пользоваться сайтом</h2>
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-num">01</div>
+                    <h3>Найдите рецепт</h3>
+                    <p class="muted">Ищите по названию, номеру или выбирайте категорию — супы, выпечку, десерты.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-num">02</div>
+                    <h3>Готовьте по шагам</h3>
+                    <p class="muted">У каждого рецепта есть точный состав с количеством и понятные шаги.</p>
+                </div>
+                <div class="feature">
+                    <div class="feature-num">03</div>
+                    <h3>Делитесь опытом</h3>
+                    <p class="muted">Ставьте оценки, пишите отзывы и сохраняйте любимое в избранное.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

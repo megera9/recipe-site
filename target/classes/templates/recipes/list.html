@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Рецепты')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <div class="section-head">
+        <div>
+            <h1>Рецепты</h1>
+            <p class="lead">Найдено: <span th:text="${recipes.size()}">0</span></p>
+        </div>
+        <a sec:authorize="hasAnyRole('AUTHOR', 'ADMIN')" th:href="@{/recipes/new}" class="btn btn-primary">+ Добавить рецепт</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Поиск по названию / категории и поиск по id -->
+    <div class="toolbar">
+        <form th:action="@{/recipes}" method="get">
+            <div>
+                <label for="search">Название</label>
+                <input type="text" id="search" name="search" th:value="${search}" placeholder="Например, паста">
+            </div>
+            <div>
+                <label for="categoryId">Категория</label>
+                <select id="categoryId" name="categoryId">
+                    <option value="">Все категории</option>
+                    <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${categoryId != null and c.id == categoryId}">Супы</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a th:href="@{/recipes}" class="btn btn-ghost">Сбросить</a>
+        </form>
+        <div class="divider"></div>
+        <form th:action="@{/recipes}" method="get">
+            <div>
+                <label for="id">Номер рецепта (id)</label>
+                <input type="number" id="id" name="id" min="1" th:value="${id}" placeholder="id" style="width:110px">
+            </div>
+            <button type="submit" class="btn btn-light">Открыть</button>
+        </form>
+    </div>
+
+    <div class="recipe-grid" th:if="${!recipes.isEmpty()}">
+        <th:block th:each="r : ${recipes}">
+            <article th:replace="~{fragments/layout :: recipe-card(${r})}"></article>
+        </th:block>
+    </div>
+    <div class="empty" th:if="${recipes.isEmpty()}">
+        По вашему запросу ничего не найдено. Попробуйте изменить условия поиска.
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

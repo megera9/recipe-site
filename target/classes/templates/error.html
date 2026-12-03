@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ошибка')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container status-page">
+    <div class="status-code" th:text="${status}">404</div>
+    <h1 th:text="${status == 404} ? 'Страница не найдена' : 'Что-то пошло не так'">Что-то пошло не так</h1>
+    <p class="lead" th:if="${message != null and message != ''}" th:text="${message}">Описание ошибки</p>
+    <div class="form-actions" style="justify-content:center">
+        <a th:href="@{/}" class="btn btn-primary">На главную</a>
+        <a th:href="@{/recipes}" class="btn btn-ghost">К рецептам</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

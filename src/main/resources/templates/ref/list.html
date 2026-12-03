@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!-- Общий шаблон списка для всех справочников (категории, кухни, ингредиенты, единицы, теги) -->
+<head th:replace="~{fragments/layout :: head(${section.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <div class="section-head">
+        <div>
+            <h1 th:text="${section.title}">Категории</h1>
+            <p class="lead" th:text="${section.description}">Описание раздела</p>
+        </div>
+        <a sec:authorize="hasRole('ADMIN')" class="btn btn-primary"
+           th:href="@{/{p}/new(p=${section.path})}" th:text="'+ Добавить ' + ${section.itemName}">+ Добавить</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <!-- Поиск по названию и по id (ПР4) -->
+    <div class="toolbar">
+        <form th:action="@{/{p}(p=${section.path})}" method="get">
+            <div>
+                <label for="search">Название</label>
+                <input type="text" id="search" name="search" th:value="${search}" placeholder="Часть названия">
+            </div>
+            <button type="submit" class="btn btn-primary">Найти</button>
+        </form>
+        <div class="divider"></div>
+        <form th:action="@{/{p}(p=${section.path})}" method="get">
+            <div>
+                <label for="id">Id</label>
+                <input type="number" id="id" name="id" min="1" th:value="${id}" placeholder="id" style="width:110px">
+            </div>
+            <button type="submit" class="btn btn-light">Найти по id</button>
+        </form>
+        <div class="spacer"></div>
+        <a th:href="@{/{p}(p=${section.path})}" class="btn btn-ghost">Показать все</a>
+    </div>
+
+    <div class="table-wrap" th:if="${!items.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>Id</th>
+                <th:block th:replace="~{ref/fields :: __${section.path}__-head}"></th:block>
+                <th sec:authorize="hasRole('ADMIN')"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${items}">
+                <td class="id-cell" th:text="${row.id}">1</td>
+                <th:block th:replace="~{ref/fields :: __${section.path}__-cells(${row})}"></th:block>
+                <td class="actions" sec:authorize="hasRole('ADMIN')">
+                    <a class="btn btn-ghost btn-sm"
+                       th:href="@{/{p}/{id}/edit(p=${section.path}, id=${row.id})}">Изменить</a>
+                    <form th:action="@{/{p}/{id}/delete(p=${section.path}, id=${row.id})}" method="post"
+                          onsubmit="return confirm('Удалить запись?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="empty" th:if="${items.isEmpty()}">Записей не найдено.</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

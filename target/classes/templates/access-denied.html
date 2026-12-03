@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Доступ запрещён')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container status-page">
+    <div class="status-code">403</div>
+    <h1>Доступ запрещён</h1>
+    <p class="lead" th:text="${message != null} ? ${message} : 'У вашей роли нет прав на эту страницу или действие.'">
+        У вашей роли нет прав на эту страницу или действие.
+    </p>
+    <p class="muted" sec:authorize="isAuthenticated()">
+        Вы вошли как <strong sec:authentication="name">user</strong>.
+        Если вам нужны дополнительные права, обратитесь к администратору.
+    </p>
+    <div class="form-actions" style="justify-content:center">
+        <a th:href="@{/}" class="btn btn-primary">На главную</a>
+        <a th:href="@{/recipes}" class="btn btn-ghost">К рецептам</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

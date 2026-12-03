@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Части, которые отличаются у разных справочников:
+  <раздел>-head  — заголовки колонок таблицы
+  <раздел>-cells — ячейки одной строки таблицы
+  <раздел>-form  — поля формы добавления/изменения (вставляются внутрь формы с th:object)
+-->
+<body>
+
+<!-- ===================== Категории ===================== -->
+<th:block th:fragment="categories-head">
+    <th>Название</th><th>Описание</th><th>Рецептов</th>
+</th:block>
+<th:block th:fragment="categories-cells(item)">
+    <td><a th:href="@{/recipes(categoryId=${item.id})}" th:text="${item.name}">Супы</a></td>
+    <td class="muted" th:text="${item.description}">Описание</td>
+    <td th:text="${item.recipeCount}">0</td>
+</th:block>
+<th:block th:fragment="categories-form">
+    <div class="field">
+        <label for="name">Название *</label>
+        <input type="text" th:field="*{name}" th:errorclass="invalid" maxlength="100">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+    </div>
+    <div class="field">
+        <label for="description">Описание</label>
+        <textarea th:field="*{description}" th:errorclass="invalid" rows="3" maxlength="500"></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></p>
+    </div>
+</th:block>
+
+<!-- ===================== Кухни ===================== -->
+<th:block th:fragment="cuisines-head">
+    <th>Название</th><th>Страна</th><th>Рецептов</th>
+</th:block>
+<th:block th:fragment="cuisines-cells(item)">
+    <td th:text="${item.name}">Итальянская</td>
+    <td th:text="${item.country}">Италия</td>
+    <td th:text="${item.recipeCount}">0</td>
+</th:block>
+<th:block th:fragment="cuisines-form">
+    <div class="field">
+        <label for="name">Название кухни *</label>
+        <input type="text" th:field="*{name}" th:errorclass="invalid" maxlength="100">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+    </div>
+    <div class="field">
+        <label for="country">Страна *</label>
+        <input type="text" th:field="*{country}" th:errorclass="invalid" maxlength="100">
+        <p class="field-error" th:if="${#fields.hasErrors('country')}" th:errors="*{country}"></p>
+    </div>
+</th:block>
+
+<!-- ===================== Ингредиенты ===================== -->
+<th:block th:fragment="ingredients-head">
+    <th>Название</th><th>Ккал на 100 г</th>
+</th:block>
+<th:block th:fragment="ingredients-cells(item)">
+    <td th:text="${item.name}">Картофель</td>
+    <td th:text="${item.caloriesPer100g}">77</td>
+</th:block>
+<th:block th:fragment="ingredients-form">
+    <div class="field">
+        <label for="name">Название *</label>
+        <input type="text" th:field="*{name}" th:errorclass="invalid" maxlength="100">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+    </div>
+    <div class="field">
+        <label for="caloriesPer100g">Калорийность на 100 г, ккал *</label>
+        <input type="number" th:field="*{caloriesPer100g}" th:errorclass="invalid" min="0" max="900">
+        <p class="field-error" th:if="${#fields.hasErrors('caloriesPer100g')}" th:errors="*{caloriesPer100g}"></p>
+    </div>
+</th:block>
+
+<!-- ===================== Единицы измерения ===================== -->
+<th:block th:fragment="units-head">
+    <th>Название</th><th>Сокращение</th>
+</th:block>
+<th:block th:fragment="units-cells(item)">
+    <td th:text="${item.name}">Грамм</td>
+    <td th:text="${item.shortName}">г</td>
+</th:block>
+<th:block th:fragment="units-form">
+    <div class="field">
+        <label for="name">Название *</label>
+        <input type="text" th:field="*{name}" th:errorclass="invalid" maxlength="50">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+    </div>
+    <div class="field">
+        <label for="shortName">Сокращение *</label>
+        <input type="text" th:field="*{shortName}" th:errorclass="invalid" maxlength="15">
+        <p class="field-error" th:if="${#fields.hasErrors('shortName')}" th:errors="*{shortName}"></p>
+    </div>
+</th:block>
+
+<!-- ===================== Теги ===================== -->
+<th:block th:fragment="tags-head">
+    <th>Название</th><th>Рецептов</th>
+</th:block>
+<th:block th:fragment="tags-cells(item)">
+    <td th:text="'#' + ${item.name}">#Быстро</td>
+    <td th:text="${item.recipeCount}">0</td>
+</th:block>
+<th:block th:fragment="tags-form">
+    <div class="field">
+        <label for="name">Название тега *</label>
+        <input type="text" th:field="*{name}" th:errorclass="invalid" maxlength="50">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+    </div>
+</th:block>
+
+</body>
+</html>

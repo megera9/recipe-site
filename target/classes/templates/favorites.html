@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Избранное')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <h1>Избранное</h1>
+    <p class="lead">Рецепты, которые вы сохранили</p>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="recipe-grid" th:if="${!recipes.isEmpty()}">
+        <th:block th:each="r : ${recipes}">
+            <article th:replace="~{fragments/layout :: recipe-card(${r})}"></article>
+        </th:block>
+    </div>
+    <div class="empty" th:if="${recipes.isEmpty()}">
+        Здесь пока пусто. Откройте <a th:href="@{/recipes}">рецепт</a> и нажмите «В избранное».
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Пользователи')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <h1>Пользователи и роли</h1>
+    <p class="lead">Доступно только администратору. Свою роль изменить нельзя.</p>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Id</th><th>Логин</th><th>Имя</th><th>E-mail</th><th>Роль</th><th>Изменить роль</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td class="id-cell" th:text="${u.id}">1</td>
+                <td><strong th:text="${u.username}">admin</strong></td>
+                <td th:text="${u.displayName}">Администратор</td>
+                <td class="muted" th:text="${u.email}">admin@mail.ru</td>
+                <td><span class="role-badge" th:text="${u.role.displayName}">Администратор</span></td>
+                <td>
+                    <form th:if="${u.username != #authentication.name}" class="inline-form"
+                          th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post"
+                          style="display:flex; gap:8px">
+                        <select name="role" style="width:auto">
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"
+                                    th:selected="${r == u.role}">Пользователь</option>
+                        </select>
+                        <button type="submit" class="btn btn-light btn-sm">Сохранить</button>
+                    </form>
+                    <span th:if="${u.username == #authentication.name}" class="muted">это вы</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

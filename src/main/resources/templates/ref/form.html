@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<!-- Общий шаблон формы для справочников. Поля конкретного справочника — в ref/fields.html -->
+<head th:replace="~{fragments/layout :: head(${section.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container page">
+    <p><a th:href="@{/{p}(p=${section.path})}" th:text="'← ' + ${section.title}">← Назад</a></p>
+    <h1 th:text="${item.id == null} ? ('Добавить ' + ${section.itemName}) : ('Изменить ' + ${section.itemName})">Добавить</h1>
+
+    <form class="form-card form-medium" method="post" th:object="${item}" novalidate
+          th:action="${item.id == null} ? @{/{p}/new(p=${section.path})} : @{/{p}/{id}/edit(p=${section.path}, id=${item.id})}">
+
+        <div class="alert alert-error" th:if="${#fields.hasGlobalErrors()}">
+            <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Ошибка</div>
+        </div>
+
+        <th:block th:replace="~{ref/fields :: __${section.path}__-form}"></th:block>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a th:href="@{/{p}(p=${section.path})}" class="btn btn-ghost">Отмена</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
